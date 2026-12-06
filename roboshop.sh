@@ -2,7 +2,7 @@
 
 AMI_ID="ami-0055977a6e828a4f4"
 ZONE_ID="Z07256683RLTPGQXAKPB5" # replace with your zone ID
-DOMAIN_NAME="daws90s.shop" # replace with your domain name
+DOMAIN_NAME="sunil-devops.online" # replace with your domain name
 
 for instance in $@
 do
