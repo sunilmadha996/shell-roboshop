@@ -49,7 +49,8 @@ do
             echo "Instance is running: $INSTANCE_ID"
         else
             echo -e "$Y $instance is already launched..SKIPPING$N"
-
+        fi
+    fi
 done
 
 # validate the inputs, number of inputs
