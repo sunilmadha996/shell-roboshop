@@ -32,24 +32,26 @@ get_instance_id(){
 
 for instance in $@
 do
+    INSTANCE_ID=$(get_instance_id $instance)
     if [ $ACTION == "create" ]; then
-        INSTANCE_ID=$(get_instance_id)
         if [ $INSTANCE_ID == "None" ]; then
-            echo "Launching instance: roboshop-$instance"
-            INSTANCE_ID=$(aws ec2 run-instances \
-                --image-id $AMI_ID \
-                --instance-type t3.micro \
-                --security-groups "roboshop-common" "roboshop-$instance" \
-                --tag-specifications "ResourceType=instance,Tags=[{Key=Name,Value=roboshop-$instance}]" \
-                --query 'Instances[0].InstanceId' \
-                --output text
+            echo "Launching Instance: roboshop-$instance"
+            INSTANCE_ID=$( aws ec2 run-instances \
+            --image-id $AMI_ID \
+            --instance-type t3.micro \
+            --security-groups "roboshop-common" "roboshop-$instance" \
+            --tag-specifications "ResourceType=instance,Tags=[{Key=Name,Value=roboshop-$instance}]" \
+            --query 'Instances[0].InstanceId' \
+            --output text 
             )
             echo "Launched Instance: $INSTANCE_ID"
-            #aws ec2 wait instance-running --instance-ids $INSTANCE_ID
+            aws ec2 wait instance-running --instance-ids $INSTANCE_ID
             echo "Instance is running: $INSTANCE_ID"
+
         else
             echo "roboshop-$instance already running: $INSTANCE_ID"
         fi
+
         # update R53 record
         if [ $instance == "frontend" ]; then
             IP=$(aws ec2 describe-instances --instance-ids $INSTANCE_ID \
@@ -63,12 +65,11 @@ do
             --output text
             )
             R53_RECORD="$instance.$DOMAIN_NAME"
-    fi
-    
-    #### Updating R53 Record ####
-    aws route53 change-resource-record-sets \
-    --hosted-zone-id $ZONE_ID \
-    --change-batch '
+        fi
+
+        aws route53 change-resource-record-sets \
+        --hosted-zone-id $ZONE_ID \
+        --change-batch '
             {
                 "Comment": "Update A record to new IP",
                 "Changes": [
@@ -88,6 +89,7 @@ do
                 ]
             }
         '
+        echo "updated R53 record for: $instance"
     else
         echo"yet to update"
     fi
