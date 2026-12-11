@@ -23,3 +23,50 @@ if [ "$ACTION" != "create" ] && [ "$ACTION" != "delete" ]; then
     echo "USAGE: $0 [create/delete] [instance1] [instance2...]"
     exit 1
 fi
+
+get_instance_id(){
+    name=$1
+    aws ec2 describe-instances --filters "Name=tag:Name,Values=roboshop-$name" "Name=instance-state-name,Values=running" --query "Reservations[0].Instances[0].InstanceId" --output text
+}
+
+
+for instance in $@
+do
+    if [ $ACTION == "create" ]; then
+        INSTANCE_ID=$(get_instance_id)
+        if [ $INSTANCE_ID == "None" ]; then
+            echo "Launching instance: roboshop-$instance"
+            INSTANCE_ID=$(aws ec2 run-instances \
+                --image-id $AMI_ID \
+                --instance-type t3.micro \
+                --security-groups "roboshop-common" "roboshop-$instance" \
+                --tag-specifications "ResourceType=instance,Tags=[{Key=Name,Value=roboshop-$instance}]" \
+                --query 'Instances[0].InstanceId' \
+                --output text
+            )
+            echo "Launched Instance: $INSTANCE_ID"
+            #aws ec2 wait instance-running --instance-ids $INSTANCE_ID
+            echo "Instance is running: $INSTANCE_ID"
+        else
+            echo -e "$Y $instance is already launched..SKIPPING$N"
+
+done
+
+# validate the inputs, number of inputs
+# validate the first arg, should be either create/delete
+# loop through the arguments
+# get the instance_id
+# if create
+#   if instance_id is none
+#     it means it is not created. so we will create
+#   else
+#     instance_id is not none, it means it is already running
+#   fi
+#   then update r53 records
+# else
+#   if instance_id is none
+#     already destroyed
+#   else
+#     instance_id is not none, lets destroy
+#   fi
+# fi
