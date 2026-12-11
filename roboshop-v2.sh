@@ -52,17 +52,17 @@ do
         fi
         # update R53 record
         if [ $instance == "frontend" ]; then
-        IP=$(aws ec2 describe-instances --instance-ids $INSTANCE_ID \
-         --query 'Reservations[*].Instances[*].PublicIpAddress' \
-         --output text
-        )
-        R53_RECORD="$DOMAIN_NAME"
-    else
-        IP=$(aws ec2 describe-instances --instance-ids $INSTANCE_ID \
-         --query 'Reservations[*].Instances[*].PrivateIpAddress' \
-         --output text
-        )
-        R53_RECORD="$instance.$DOMAIN_NAME"
+            IP=$(aws ec2 describe-instances --instance-ids $INSTANCE_ID \
+            --query 'Reservations[*].Instances[*].PublicIpAddress' \
+            --output text
+            )
+            R53_RECORD="$DOMAIN_NAME"
+        else
+            IP=$(aws ec2 describe-instances --instance-ids $INSTANCE_ID \
+            --query 'Reservations[*].Instances[*].PrivateIpAddress' \
+            --output text
+            )
+            R53_RECORD="$instance.$DOMAIN_NAME"
     fi
     
     #### Updating R53 Record ####
