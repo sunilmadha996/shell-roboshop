@@ -35,7 +35,7 @@ for instance in $@
 do
     INSTANCE_ID=$(get_instance_id $instance)
     if [ $ACTION == "create" ]; then
-        if [ $INSTANCE_ID -eq "None" ]; then
+        if [ $INSTANCE_ID == "None" ]; then
             echo "Launching Instance: roboshop-$instance"
             INSTANCE_ID=$( aws ec2 run-instances \
             --image-id $AMI_ID \
@@ -114,6 +114,7 @@ done
 #   - If create and instance is stopped, start it instead of launching new
 #   - If delete and instance is stopped, terminate it and delete R53 record
 #   - If delete and instance is running, terminate it and delete R53 record
+
 #---------------------------------------------------------------------------------------------
 # validate the inputs, number of inputs
 # validate the first arg, should be either create/delete
